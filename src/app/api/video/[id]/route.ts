@@ -9,13 +9,13 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
 	const limited = limit(limiters.videoPoll, req)
 	if (limited) return limited
 	const cfg = config()
 	if (cfg instanceof Response) return cfg
 
-	const job = getJob(params.id)
+	const job = getJob((await params).id)
 	if (!job) return json({ error: 'Unknown or expired job.' }, 404)
 
 	const r = await getVideo(cfg, job.gatewayId)

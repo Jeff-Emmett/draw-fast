@@ -27,13 +27,13 @@ function loadVideo(cfg: GatewayConfig, job: VideoJobRecord): Promise<GatewayResu
 	return job.mp4Pending
 }
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
 	const limited = limit(limiters.videoPoll, req)
 	if (limited) return limited
 	const cfg = config()
 	if (cfg instanceof Response) return cfg
 
-	const job = getJob(params.id)
+	const job = getJob((await params).id)
 	if (!job) return json({ error: 'Unknown or expired job.' }, 404)
 
 	const r = await loadVideo(cfg, job)
