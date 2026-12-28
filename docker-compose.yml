@@ -12,6 +12,9 @@ services:
     # Only the gateway key is injected; anything else in the project (e.g. retired provider keys) never reaches the app.
     - INFISICAL_KEYS=LITELLM_MEDIA_KEY
     - LITELLM_BASE_URL=http://litellm:4000/v1
+    # Next binds $HOSTNAME, which Docker sets to the container id: that resolves to ONE network,
+    # and after a restart it can be ai-internal, where Traefik cannot reach it (502).
+    - HOSTNAME=0.0.0.0
     labels:
     - traefik.enable=true
     - traefik.http.routers.draw-fast.rule=Host(`draw.jeffemmett.com`)
